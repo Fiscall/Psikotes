@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Psikotes Online | Albéa Indonesia</title>
+  <style>
+    :root {
+      --navy: #0F172A;
+      --navy-light: #1E293B;
+      --blue: #2563EB;
+      --blue-hover: #1D4ED8;
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --success-bg: #DCFCE7;
+      --success-text: #166534;
+      --warning-bg: #FEF3C7;
+      --warning-text: #92400E;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background-color: var(--bg); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Header */
+    header {
+      background-color: var(--navy);
+      color: #FFFFFF;
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+    }
+    header .brand { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.3px; display: flex; align-items: center; gap: 10px; }
+    header .brand span { background: var(--blue); padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; text-transform: uppercase; }
+    header .session-badge { font-size: 0.85rem; color: #CBD5E1; }
+
+    /* Centered Views (Token & Biodata) */
+    .centered-container {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+    .auth-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 480px;
+      padding: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+    }
+    .auth-card h2 { color: var(--navy); font-size: 1.4rem; margin-bottom: 8px; }
+    .auth-card p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 24px; line-height: 1.5; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--navy-light); }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--blue); }
+
+    .btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary { background: var(--blue); color: #fff; width: 100%; }
+    .btn-primary:hover { background: var(--blue-hover); }
+    .btn-success { background: #16A34A; color: #fff; }
+    .btn-success:hover { background: #15803D; }
+    .btn-danger { background: #DC2626; color: #fff; }
+    .btn-danger:hover { background: #B91C1C; }
+    .btn:disabled { background: #CBD5E1; color: #64748B; cursor: not-allowed; }
+
+    .error-msg { color: #DC2626; font-size: 0.85rem; margin-top: 10px; display: none; }
+
+    /* Main Workspace (2 Columns as sketched) */
+    .workspace {
+      display: none;
+      flex: 1;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px;
+      gap: 24px;
+      grid-template-columns: 340px 1fr;
+    }
+
+    /* Left Sidebar: Test Modules List */
+    .sidebar {
+      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      height: fit-content;
+    }
+    .sidebar h3 { font-size: 1rem; color: var(--navy); padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+    .module-list { display: flex; flex-direction: column; gap: 10px; }
+    .module-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #F8FAFC;
+    }
+    .module-item.active { border-color: var(--blue); background: #EFF6FF; }
+    .module-item.done { border-color: #BBF7D0; background: #F0FDF4; }
+    .module-info .title { font-weight: 600; font-size: 0.92rem; color: var(--navy); }
+    .module-info .meta { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .badge-pending { background: #E2E8F0; color: #475569; }
+    .badge-running { background: var(--warning-bg); color: var(--warning-text); }
+    .badge-done { background: var(--success-bg); color: var(--success-text); }
+
+    /* Right Panel: Biodata Header + Test / Lobby Area */
+    .main-panel { display: flex; flex-direction: column; gap: 20px; }
+
+    .biodata-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .biodata-grid { display: flex; flex-wrap: wrap; gap: 24px; }
+    .bio-field span { display: block; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .bio-field strong { font-size: 0.95rem; color: var(--navy); }
+
+    /* Lobby / Break Screen & Completion Screen */
+    .stage-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 40px 32px;
+      text-align: center;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 480px;
+    }
+    .stage-box h2 { font-size: 1.5rem; color: var(--navy); margin-bottom: 10px; }
+    .stage-box p { color: var(--text-muted); max-width: 540px; line-height: 1.6; margin-bottom: 24px; }
+    .next-card {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 28px;
+      margin-bottom: 24px;
+      width: 100%;
+      max-width: 440px;
+    }
+    .next-card .label { font-size: 0.8rem; color: var(--blue); font-weight: 700; text-transform: uppercase; }
+    .next-card .test-name { font-size: 1.25rem; font-weight: 700; color: var(--navy); margin: 6px 0; }
+    .next-card .test-desc { font-size: 0.85rem; color: var(--text-muted); }
+
+    /* Iframe Container for Active Test */
+    .iframe-wrapper {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      height: 78vh;
+      width: 100%;
+    }
+    .iframe-wrapper iframe { width: 100%; height: 100%; border: none; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">Psikotes Online <span>Albéa Indonesia</span></div>
+    <div class="session-badge" id="headerTokenInfo">Menunggu Validasi Token</div>
+  </header>
+
+  <!-- TAHAP 1: GERBANG TOKEN -->
+  <div id="viewToken" class="centered-container">
+    <div class="auth-card">
+      <h2>Masuk Ruang Psikotes</h2>
+      <p>Masukkan 1 kode token yang diberikan oleh tim Talent Acquisition untuk memuat paket tes Anda.</p>
+      <div class="form-group">
+        <label for="inputToken">Kode Token Peserta</label>
+        <input type="text" id="inputToken" placeholder="Contoh: ALB-OPR-01" autocomplete="off" style="text-transform: uppercase;" />
+      </div>
+      <button class="btn btn-primary" id="btnValidateToken" onclick="validateToken()">Validasi Token</button>
+      <div class="error-msg" id="tokenError">Token tidak valid atau sudah digunakan.</div>
+    </div>
+  </div>
+
+  <!-- TAHAP 2: FORM DATA DIRI TUNGGAL -->
+  <div id="viewBiodata" class="centered-container hidden">
+    <div class="auth-card" style="max-width: 540px;">
+      <h2>Data Diri Kandidat</h2>
+      <p>Lengkapi data diri Anda satu kali di bawah ini. Identitas ini akan otomatis terhubung ke seluruh rangkaian tes.</p>
+      <form id="biodataForm" onsubmit="submitBiodata(event)">
+        <div class="form-group">
+          <label>Nama Lengkap (Sesuai KTP)</label>
+          <input type="text" id="bioNama" required placeholder="Masukkan nama lengkap" />
+        </div>
+        <div class="form-group">
+          <label>NIK / Nomor KTP</label>
+          <input type="text" id="bioNik" required pattern="[0-9]{16}" title="Masukkan 16 digit NIK" placeholder="16 digit angka NIK" />
+        </div>
+        <div class="form-group">
+          <label>Nomor WhatsApp Aktif</label>
+          <input type="tel" id="bioHp" required placeholder="08xxxxxxxxxx" />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="bioEmail" required placeholder="nama@email.com" />
+        </div>
+        <div class="form-group">
+          <label>Posisi yang Dilamar & Plant</label>
+          <input type="text" id="bioPosisi" required placeholder="Contoh: Operator Produksi - Semarang" />
+        </div>
+        <button type="submit" class="btn btn-primary">Simpan Data & Masuk Halaman Tes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TAHAP 3: HALAMAN UTAMA WORKSPACE (2 KOLOM SESUAI SKETSA) -->
+  <div id="viewWorkspace" class="workspace">
+    <!-- Kolom Kiri: Daftar Modul & Tagging Status -->
+    <aside class="sidebar">
+      <h3>Daftar Modul Psikotes</h3>
+      <div class="module-list" id="moduleListContainer"></div>
+    </aside>
+
+    <!-- Kolom Kanan: Ringkasan Data Diri + Lobby Istirahat / Frame Soal / Layar Akhir -->
+    <main class="main-panel">
+      <!-- Bar Data Diri di Kanan Atas -->
+      <div class="biodata-bar">
+        <div class="biodata-grid">
+          <div class="bio-field"><span>Nama Kandidat</span><strong id="dispNama">-</strong></div>
+          <div class="bio-field"><span>NIK</span><strong id="dispNik">-</strong></div>
+          <div class="bio-field"><span>Posisi Dilamar</span><strong id="dispPosisi">-</strong></div>
+          <div class="bio-field"><span>Token Sesi</span><strong id="dispToken">-</strong></div>
+        </div>
+      </div>
+
+      <!-- Layar Utama / Jeda Istirahat Antar Tes -->
+      <div id="stageLobby" class="stage-box">
+        <h2 id="lobbyTitle">Persiapan Pengerjaan Tes</h2>
+        <p id="lobbySubtitle">Silakan ambil jeda sejenak atau baca instruksi dengan saksama. Klik tombol mulai di bawah jika Anda sudah siap mengerjakan modul berikutnya.</p>
+        
+        <div class="next-card" id="nextTestCard">
+          <div class="label">Modul Berikutnya</div>
+          <div class="test-name" id="nextTestTitle">-</div>
+          <div class="test-desc" id="nextTestMeta">-</div>
+        </div>
+
+        <button class="btn btn-primary" style="max-width: 320px;" id="btnStartNext" onclick="startNextModule()">
+          Mulai Kerjakan Tes Sekarang
+        </button>
+      </div>
+
+      <!-- Layar Selesai Semua Tes (Muncul saat seluruh modul berstatus Done) -->
+      <div id="stageComplete" class="stage-box hidden">
+        <div style="background:#DCFCE7; color:#166534; padding:8px 16px; border-radius:999px; font-weight:700; font-size:0.85rem; margin-bottom:16px;">
+          SELURUH RANGKAIAN TES SELESAI (DONE)
+        </div>
+        <h2>Terima Kasih, Psikotes Telah Selesai</h2>
+        <p>Seluruh modul psikotes pada sesi token Anda telah berhasil dikerjakan dan terekam ke dalam sistem. Silakan klik tombol di bawah untuk mengakhiri sesi.</p>
+        <button class="btn btn-danger" style="max-width: 320px;" onclick="finishAndExit()">
+          Akhiri & Keluar dari Sesi Tes
+        </button>
+      </div>
+
+      <!-- Area Iframe untuk Memuat Web Tes Masing-Masing -->
+      <div id="stageIframe" class="iframe-wrapper">
+        <iframe id="testFrame" src=""></iframe>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. KONFIGURASI SISTEM & DAFTAR MODUL TES
+    // =========================================================================
+    // Opsional: Isi URL Web App Google Apps Script Anda jika ingin validasi token online dari Google Sheets.
+    // Jika dikosongkan (""), sistem otomatis menggunakan daftar PRESET_TOKENS di bawah ini.
+    const GAS_WEBAPP_URL = ""; 
+
+    // Master Katalog Modul Tes (Sesuaikan path file HTML di folder /modules/)
+    const MODULE_CATALOG = {
+      DISC:      { id: "DISC",      name: "1. DISC Personality",   duration: "± 10 Menit", url: "modules/disc.html" },
+      PAPI:      { id: "PAPI",      name: "2. PAPI Kostick",       duration: "± 15 Menit", url: "modules/papi.html" },
+      KRAEPELIN: { id: "KRAEPELIN", name: "3. Tes Kraepelin",      duration: "± 20 Menit", url: "modules/kraepelin.html" },
+      IST:       { id: "IST",       name: "4. Tes IST",            duration: "± 45 Menit", url: "modules/ist.html" },
+      TIU:       { id: "TIU",       name: "5. Tes TIU",            duration: "± 30 Menit", url: "modules/tiu.html" },
+      C4:        { id: "C4",        name: "6. Tes C4 (Mekanik)",   duration: "± 20 Menit", url: "modules/c4.html" },
+      OTHER:     { id: "OTHER",     name: "7. Tes Tambahan",       duration: "± 15 Menit", url: "modules/other.html" }
+    };
+
+    // Konfigurasi Paket Token (Bisa Anda atur sesuai kebutuhan level jabatan)
+    const PRESET_TOKENS = {
+      "ALB-LV1":   ["DISC"],
+      "ALB-OPR":   ["DISC", "KRAEPELIN", "C4"],
+      "ALB-STF":   ["DISC", "PAPI", "IST"],
+      "ALB-ALL":   ["DISC", "PAPI", "KRAEPELIN", "IST", "TIU", "C4"]
+    };
+
+    // State Sesi Aktif
+    let sessionState = {
+      token: "",
+      biodata: null,
+      modules: [], // Array of { id, name, duration, url, status: 'PENDING' | 'RUNNING' | 'DONE' }
+      activeModuleId: null
+    };
+
+    // =========================================================================
+    // 2. PEMULIHAN SESI OTOMATIS (JIKA BROWSER TIDAK SENGAJA TER-REFRESH)
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      const saved = sessionStorage.getItem("albea_psychotest_session");
+      if (saved) {
+        sessionState = JSON.parse(saved);
+        if (sessionState.biodata) {
+          enterWorkspace();
+        } else if (sessionState.token) {
+          showBiodataForm();
+        }
+      }
+    });
+
+    function saveSession() {
+      sessionStorage.setItem("albea_psychotest_session", JSON.stringify(sessionState));
+    }
+
+    // =========================================================================
+    // 3. VALIDASI TOKEN (TAHAP 1)
+    // =========================================================================
+    async function validateToken() {
+      const rawToken = document.getElementById("inputToken").value.trim().toUpperCase();
+      const errEl = document.getElementById("tokenError");
+      const btn = document.getElementById("btnValidateToken");
+
+      if (!rawToken) {
+        errEl.textContent = "Silakan masukkan kode token terlebih dahulu.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      // Cek apakah token ini sudah pernah diakhiri di browser ini
+      if (localStorage.getItem("used_token_" + rawToken)) {
+        errEl.textContent = "Token ini sudah selesai digunakan dan telah dikunci.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Memeriksa Token...";
+      errEl.style.display = "none";
+
+      let assignedKeys = null;
+
+      try {
+        if (GAS_WEBAPP_URL) {
+          // Validasi online ke Google Sheets Apps Script
+          const res = await fetch(`${GAS_WEBAPP_URL}?action=cekToken&token=${encodeURIComponent(rawToken)}`);
+          const data = await res.json();
+          if (data.valid && Array.isArray(data.paket)) {
+            assignedKeys = data.paket;
+          }
+        } else {
+          // Validasi menggunakan PRESET_TOKENS lokal
+          if (PRESET_TOKENS[rawToken]) {
+            assignedKeys = PRESET_TOKENS[rawToken];
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+
+      btn.disabled = false;
+      btn.textContent = "Validasi Token";
+
+      if (!assignedKeys || assignedKeys.length === 0) {
+        errEl.textContent = "Token tidak terdaftar atau sudah kedaluwarsa.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      // Susun daftar modul sesuai paket token
+      sessionState.token = rawToken;
+      sessionState.modules = assignedKeys
+        .filter(key => MODULE_CATALOG[key])
+        .map(key => ({ ...MODULE_CATALOG[key], status: "PENDING" }));
+
+      saveSession();
+      showBiodataForm();
+    }
+
+    function showBiodataForm() {
+      document.getElementById("viewToken").classList.add("hidden");
+      document.getElementById("viewBiodata").classList.remove("hidden");
+      document.getElementById("headerTokenInfo").textContent = `Token Aktif: ${sessionState.token}`;
+    }
+
+    // =========================================================================
+    // 4. SIMPAN DATA DIRI TUNGGAL (TAHAP 2)
+    // =========================================================================
+    function submitBiodata(e) {
+      e.preventDefault();
+      sessionState.biodata = {
+        nama: document.getElementById("bioNama").value.trim(),
+        nik: document.getElementById("bioNik").value.trim(),
+        hp: document.getElementById("bioHp").value.trim(),
+        email: document.getElementById("bioEmail").value.trim(),
+        posisi: document.getElementById("bioPosisi").value.trim()
+      };
+      saveSession();
+      enterWorkspace();
+    }
+
+    // =========================================================================
+    // 5. DASHBOARD WORKSPACE & KONTROL JEDA ANTAR TES (TAHAP 3)
+    // =========================================================================
+    function enterWorkspace() {
+      document.getElementById("viewToken").classList.add("hidden");
+      document.getElementById("viewBiodata").classList.add("hidden");
+      const ws = document.getElementById("viewWorkspace");
+      ws.style.display = "grid";
+
+      // Tampilkan Data Diri di Panel Kanan Atas
+      document.getElementById("dispNama").textContent = sessionState.biodata.nama;
+      document.getElementById("dispNik").textContent = sessionState.biodata.nik;
+      document.getElementById("dispPosisi").textContent = sessionState.biodata.posisi;
+      document.getElementById("dispToken").textContent = sessionState.token;
+      document.getElementById("headerTokenInfo").textContent = `Peserta: ${sessionState.biodata.nama} (${sessionState.token})`;
+
+      renderSidebarAndStage();
+    }
+
+    function renderSidebarAndStage() {
+      const container = document.getElementById("moduleListContainer");
+      container.innerHTML = "";
+
+      let nextPendingModule = null;
+      let completedCount = 0;
+
+      sessionState.modules.forEach((mod) => {
+        if (mod.status === "DONE") completedCount++;
+        if (mod.status === "PENDING" && !nextPendingModule) {
+          nextPendingModule = mod;
+        }
+
+        const item = document.createElement("div");
+        item.className = "module-item " + (mod.status === "DONE" ? "done" : (mod.status === "RUNNING" ? "active" : ""));
+
+        let badgeHtml = `<span class="badge badge-pending">Belum</span>`;
+        if (mod.status === "RUNNING") badgeHtml = `<span class="badge badge-running">Dikerjakan</span>`;
+        if (mod.status === "DONE") badgeHtml = `<span class="badge badge-done">Done</span>`;
+
+        item.innerHTML = `
+          <div class="module-info">
+            <div class="title">${mod.name}</div>
+            <div class="meta">${mod.duration}</div>
+          </div>
+          <div>${badgeHtml}</div>
+        `;
+        container.appendChild(item);
+      });
+
+      // Cek apakah semua tes sudah DONE
+      if (completedCount === sessionState.modules.length) {
+        document.getElementById("stageIframe").style.display = "none";
+        document.getElementById("stageLobby").classList.add("hidden");
+        document.getElementById("stageComplete").classList.remove("hidden");
+        return;
+      }
+
+      // Jika masih ada tes tersisa & tidak sedang dalam iframe, tampilkan Layar Jeda / Persiapan
+      if (!sessionState.activeModuleId && nextPendingModule) {
+        document.getElementById("stageIframe").style.display = "none";
+        document.getElementById("stageComplete").classList.add("hidden");
+        document.getElementById("stageLobby").classList.remove("hidden");
+
+        if (completedCount === 0) {
+          document.getElementById("lobbyTitle").textContent = "Selamat Datang di Ruang Psikotes";
+          document.getElementById("lobbySubtitle").textContent = "Pastikan koneksi internet stabil dan posisi duduk nyaman. Klik tombol di bawah saat Anda siap memulai tes pertama.";
+        } else {
+          document.getElementById("lobbyTitle").textContent = "Modul Sebelumnya Selesai (Jeda Istirahat)";
+          document.getElementById("lobbySubtitle").textContent = `Anda telah menyelesaikan ${completedCount} dari ${sessionState.modules.length} modul. Silakan beristirahat sejenak, lalu klik Mulai jika sudah siap melanjutkan.`;
+        }
+
+        document.getElementById("nextTestTitle").textContent = nextPendingModule.name;
+        document.getElementById("nextTestMeta").textContent = `Estimasi Waktu: ${nextPendingModule.duration}`;
+      }
+    }
+
+    // Kandidat mengklik tombol Mulai untuk masuk ke tes berikutnya
+    function startNextModule() {
+      const nextMod = sessionState.modules.find(m => m.status === "PENDING");
+      if (!nextMod) return;
+
+      nextMod.status = "RUNNING";
+      sessionState.activeModuleId = nextMod.id;
+      saveSession();
+      renderSidebarAndStage();
+
+      // Siapkan URL dengan menyisipkan Data Diri otomatis (URL Query Params)
+      const params = new URLSearchParams({
+        token: sessionState.token,
+        modul: nextMod.id,
+        nama: sessionState.biodata.nama,
+        nik: sessionState.biodata.nik,
+        hp: sessionState.biodata.hp,
+        email: sessionState.biodata.email,
+        posisi: sessionState.biodata.posisi
+      });
+
+      document.getElementById("stageLobby").classList.add("hidden");
+      const iframeWrap = document.getElementById("stageIframe");
+      iframeWrap.style.display = "block";
+      document.getElementById("testFrame").src = `${nextMod.url}?${params.toString()}`;
+    }
+
+    // =========================================================================
+    // 6. MENERIMA SINYAL SELESAI DARI WEB TES ANAK (POSTMESSAGE)
+    // =========================================================================
+    window.addEventListener("message", (event) => {
+      // Menerima sinyal { type: 'PSIKOTES_MODULE_DONE', modul: 'DISC' } dari iframe
+      if (event.data && event.data.type === "PSIKOTES_MODULE_DONE") {
+        const finishedId = event.data.modul || sessionState.activeModuleId;
+        const targetMod = sessionState.modules.find(m => m.id === finishedId);
+
+        if (targetMod) {
+          targetMod.status = "DONE";
+        }
+        sessionState.activeModuleId = null;
+        document.getElementById("testFrame").src = ""; // Kosongkan iframe
+        saveSession();
+        renderSidebarAndStage(); // Kembali ke Halaman Utama / Jeda Istirahat
+      }
+    });
+
+    // =========================================================================
+    // 7. AKHIRI & KELUAR DARI SESI TES
+    // =========================================================================
+    function finishAndExit() {
+      if (confirm("Apakah Anda yakin ingin mengakhiri sesi psikotes ini? Token tidak dapat digunakan kembali setelah keluar.")) {
+        localStorage.setItem("used_token_" + sessionState.token, "DONE");
+        sessionStorage.removeItem("albea_psychotest_session");
+        window.location.reload();
+      }
+    }
+  </script>
+</body>
+</html>
