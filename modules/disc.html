@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DISC Assessment Test - ALBÉA INDONESIA</title>
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <!-- SheetJS (XLSX) -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script type="text/javascript">
+        (function() {
+            emailjs.init("YOUR_PUBLIC_KEY"); 
+        })();
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 950px;
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .timer-container {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffeeba;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1.1em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .timer-time {
+            font-size: 1.4em;
+            font-family: monospace;
+            background: #856404;
+            color: #ffffff;
+            padding: 4px 12px;
+            border-radius: 6px;
+            letter-spacing: 2px;
+        }
+
+        .timer-container.warning {
+            background: #f8d7da;
+            color: #721c24;
+            border-color: #f5c6cb;
+            animation: pulse 1s infinite alternate;
+        }
+
+        .timer-container.warning .timer-time {
+            background: #721c24;
+        }
+
+        @keyframes pulse {
+            from { opacity: 1; }
+            to { opacity: 0.75; }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            background-color: white;
+            transition: border-color 0.3s;
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .alert-error {
+            background: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #c62828;
+        }
+
+        .guide-box {
+            background: #eef2ff;
+            border-left: 5px solid #667eea;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .guide-box h3 {
+            color: #3730a3;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+        }
+
+        .guide-box ol {
+            margin-left: 20px;
+            line-height: 1.6;
+            color: #334155;
+        }
+
+        .guide-box li {
+            margin-bottom: 6px;
+        }
+
+        .example-box {
+            background: #f8fafc;
+            border: 2px dashed #667eea;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .question-container {
+            display: none;
+        }
+
+        .question-container.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-number {
+            color: #667eea;
+            font-size: 0.95em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .disc-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: #fafafa;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #e0e0e0;
+        }
+
+        .disc-table th {
+            background: #f0f2ff;
+            padding: 12px;
+            color: #667eea;
+            font-weight: 700;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .disc-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            font-size: 0.98em;
+            color: #333;
+        }
+
+        .disc-table tr:hover {
+            background: #f5f7ff;
+        }
+
+        .disc-table input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: space-between;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-prev {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-next, .btn-submit, .btn-start, .btn-ready {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-download {
+            background: #2e7d32;
+            color: white;
+            margin: 10px 5px;
+            padding: 12px 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-download-pdf {
+            background: #c62828;
+            color: white;
+            margin: 10px 5px;
+            padding: 12px 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-download:hover { background: #1b5e20; }
+        .btn-download-pdf:hover { background: #8e0000; }
+
+        .btn-next:disabled, .btn-submit:disabled, .btn-ready:disabled, button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .result-container {
+            display: none;
+            text-align: center;
+            padding: 20px 10px;
+        }
+
+        .result-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .disc-description {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        /* REPORT SUMMARY STYLES */
+        .report-section {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .report-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #3730a3;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 6px;
+        }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .summary-table th, .summary-table td {
+            border: 1px solid #cbd5e1;
+            padding: 8px 12px;
+            text-align: center;
+            font-size: 0.95em;
+        }
+
+        .summary-table th {
+            background: #f1f5f9;
+            color: #1e293b;
+            font-weight: 700;
+        }
+
+        .charts-grid {
+            display: flex;
+            gap: 15px;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .chart-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 15px;
+            width: 30%;
+            min-width: 250px;
+            text-align: center;
+        }
+
+        .chart-card h4 {
+            font-size: 1em;
+            color: #475569;
+            margin-bottom: 10px;
+        }
+
+        .hidden { display: none !important; }
+
+        #screenshotShield {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: #000000;
+            color: #ffffff;
+            z-index: 99999;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* PRINT STYLING UNTUK EXPORT PDF */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                max-width: 100%;
+            }
+            .button-group, #downloadContainer, .timer-container, .progress-bar, #screenshotShield {
+                display: none !important;
+            }
+            .report-section {
+                border: 1px solid #ccc;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+    <div id="screenshotShield">
+        ⚠️ DILARANG MELAKUKAN SCREENSHOT SESAAT TES BERLANGSUNG!
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🎯 DISC Assessment</h1>
+            <p>ALBÉA INDONESIA - IML DISC Insights™ Analisa Sistem Kepribadian</p>
+        </div>
+
+        <div class="content">
+            <!-- TAHAP 0: Token -->
+            <div id="tokenScreen">
+                <div class="disc-description">
+                    <h3>VERIFIKASI KODE AKSES / TOKEN TES</h3>
+                    <p>Silakan masukkan Kode Akses / Token unik yang telah diberikan oleh Tim HR Rekrutmen untuk memulai tes.</p>
+                    <p style="color: #c62828; font-weight: 600; margin-top: 8px;">⚠️ [MODE TESTING]: Validasi token saat ini DI-NONAKTIFKAN. Anda dapat langsung mengklik tombol di bawah ini (meskipun token dikosongkan) untuk melihat soal.</p>
+                </div>
+
+                <div id="tokenAlert"></div>
+
+                <div class="form-group">
+                    <label for="tokenInput">Masukkan Kode Akses / Token :</label>
+                    <input type="text" id="tokenInput" placeholder="Contoh: ALBEA-XXXX (Boleh dikosongkan saat testing)" style="text-transform: uppercase; font-weight: 700; letter-spacing: 2px;" autocomplete="off">
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-start" id="verifyTokenBtn" onclick="verifyToken()">Verifikasi Token & Lanjut →</button>
+                </div>
+            </div>
+
+            <!-- TAHAP 1: Form Identitas -->
+            <div id="introScreen" class="intro-screen hidden">
+                <div class="disc-description">
+                    <h3>SELAMAT DATANG DI DISC ASSESSMENT</h3>
+                    <p>Silakan lengkapi data diri Anda di bawah ini sebelum melanjutkan ke contoh soal.</p>
+                </div>
+
+                <div id="formAlert"></div>
+
+                <div class="form-group">
+                    <label for="nameInput">Nama Lengkap Kandidat :</label>
+                    <input type="text" id="nameInput" placeholder="Masukkan nama lengkap Anda sesuai KTP" required autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="emailInput">Alamat Email Kandidat :</label>
+                    <input type="email" id="emailInput" placeholder="nama@email.com" required autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="nohpInput">No Hp/Whatsapp :</label>
+                    <input type="number" id="nohpInput" placeholder="Masukkan No Hp/Whatsapp aktif Anda" required autocomplete="off">
+                </div>
+                
+                <div class="form-group">
+                    <label for="posisiInput">Posisi Yang Dilamar :</label>
+                    <input type="text" id="posisiInput" placeholder="Masukkan Posisi yang Anda Lamar" required autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="jeniskelaminInput">Jenis Kelamin :</label>
+                    <select id="jeniskelaminInput" required>
+                        <option value="" disabled selected>-- Pilih Jenis Kelamin --</option>
+                        <option value="Laki-laki">Laki-laki</option>
+                        <option value="Perempuan">Perempuan</option>
+                    </select>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-start" onclick="goToExampleScreen()">Lanjut ke Contoh Soal →</button>
+                </div>
+            </div>
+
+            <!-- TAHAP 2: Contoh Soal -->
+            <div id="exampleScreen" class="example-screen hidden">
+                <div class="guide-box">
+                    <h3>📋 PANDUAN CARA MENGERJAKAN TES:</h3>
+                    <ol>
+                        <li><strong>Jumlah Soal:</strong> Terdapat <strong>24 Kotak Soal</strong>. Masing-masing kotak memiliki 4 opsi pernyataan.</li>
+                        <li><strong>Pilih Paling Sesuai (M / Most):</strong> Pada kolom <strong>M</strong>, pilih <strong>1 pernyataan</strong> yang <u>PALING menggambarkan</u> diri Anda.</li>
+                        <li><strong>Pilih Kurang Sesuai (L / Least):</strong> Pada kolom <strong>L</strong>, pilih <strong>1 pernyataan</strong> yang <u>PALING TIDAK menggambarkan</u> diri Anda.</li>
+                        <li><strong>Aturan Penting:</strong> Pilihan <strong>M</strong> dan <strong>L</strong> <u>TIDAK BOLEH berada pada baris/kalimat yang sama</u>.</li>
+                        <li><strong>Aturan Keamanan:</strong> Dilarang berpindah tab/aplikasi, mengambil screenshot, atau melakukan copy-paste selama tes berlangsung.</li>
+                        <li><strong>Waktu Pengerjaan:</strong> Waktu tes adalah ⏱️ <strong>7 MENIT</strong>. Timer hitung mundur akan otomatis aktif setelah Anda menekan tombol "Saya Siap, Mulai Tes DISC".</li>
+                    </ol>
+                </div>
+
+                <div class="example-box">
+                    <h4 style="color: #667eea; margin-bottom: 8px;">💡 SIMULASI / CONTOH CARA MENGERJAKAN:</h4>
+                    <p style="font-size: 0.95em; color: #475569; margin-bottom: 15px;">Silakan coba pilih 1 opsi pada kolom <strong>M</strong> dan 1 opsi pada kolom <strong>L</strong> di bawah ini untuk memahami aturan main sebelum memulai tes sesungguhnya.</p>
+
+                    <table class="disc-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px; text-align: center;">M</th>
+                                <th style="width: 50px; text-align: center;">L</th>
+                                <th style="text-align: left; padding-left: 15px;">Pernyataan Contoh</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="text-align: center;">
+                                    <input type="radio" name="sample_m" value="1" onchange="checkSampleValidity()">
+                                </td>
+                                <td style="text-align: center;">
+                                    <input type="radio" name="sample_l" value="1" onchange="checkSampleValidity()">
+                                </td>
+                                <td style="padding-left: 15px;">Ramah, mudah bergaul dengan siapa saja</td>
+                            </tr>
+                            <tr>
+                                <td style="text-align: center;">
+                                    <input type="radio" name="sample_m" value="2" onchange="checkSampleValidity()">
+                                </td>
+                                <td style="text-align: center;">
+                                    <input type="radio" name="sample_l" value="2" onchange="checkSampleValidity()">
+                                </td>
+                                <td style="padding-left: 15px;">Tegas, fokus pada pencapaian target kerja</td>
+                            </tr>
+                            <tr>
+                                <td style="text-align: center;">
+                                    <input type="radio" name="sample_m" value="3" onchange="checkSampleValidity()">
+                                </td>
+                                <td style="text-align: center;">
+                                    <input type="radio" name="sample_l" value="3" onchange="checkSampleValidity()">
+                                </td>
+                                <td style="padding-left: 15px;">Sabar, menyukai kerjasama tim yang harmonis</td>
+                            </tr>
+                            <tr>
+                                <td style="text-align: center;">
+                                    <input type="radio" name="sample_m" value="4" onchange="checkSampleValidity()">
+                                </td>
+                                <td style="text-align: center;">
+                                    <input type="radio" name="sample_l" value="4" onchange="checkSampleValidity()">
+                                </td>
+                                <td style="padding-left: 15px;">Teliti, selalu mengikuti prosedur standar</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div id="sampleFeedback" style="margin-top: 12px; font-size: 0.9em; font-weight: 600; color: #dc2626;"></div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-prev" onclick="backToIntro()">← Kembali Ke Data Diri</button>
+                    <button class="btn-ready" id="readyBtn" onclick="startAssessment()" disabled>Saya Siap, Mulai Tes DISC (7 Menit) 🚀</button>
+                </div>
+            </div>
+
+            <!-- TAHAP 3: Soal DISC Utama -->
+            <div id="assessment" class="assessment-container hidden">
+                <div class="timer-container" id="timerContainer">
+                    <span>⏱️ Sisa Waktu Pengerjaan:</span>
+                    <span class="timer-time" id="timeDisplay">07:00</span>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+
+                <div style="background: #f8fafc; padding: 10px 15px; border-radius: 6px; font-size: 0.88em; color: #475569; margin-bottom: 15px; border: 1px solid #e2e8f0;">
+                    💡 <strong>Petunjuk Singkat:</strong> Pilih 1 di kolom <strong>M</strong> (Paling Sesuai) dan 1 di kolom <strong>L</strong> (Kurang Sesuai). M dan L tidak boleh berada pada baris yang sama.
+                </div>
+
+                <div id="questionsWrapper"></div>
+
+                <div class="button-group">
+                    <button class="btn-prev" id="prevBtn" onclick="previousQuestion()" style="display:none;">← Sebelumnya</button>
+                    <button class="btn-next" id="nextBtn" onclick="nextQuestion()">Selanjutnya →</button>
+                    <button class="btn-submit hidden" id="submitBtn" onclick="submitAssessment()">Kirim Jawaban</button>
+                </div>
+            </div>
+
+            <!-- TAHAP 4: Hasil & Report DISC Lengkap -->
+            <div id="results" class="result-container">
+                <div style="font-size: 3.5em; color: #2e7d32; margin-bottom: 5px;">✅</div>
+                <h2 style="margin-bottom: 15px; color: #333;">Tes DISC Assessment Selesai</h2>
+
+                <!-- Ringkasan Profil Kandidat -->
+                <div class="report-section">
+                    <div class="report-title">👤 Informasi Kandidat</div>
+                    <p><strong>Nama Lengkap:</strong> <span id="resName">-</span></p>
+                    <p><strong>Email:</strong> <span id="resEmail">-</span></p>
+                    <p><strong>Posisi Dilamar:</strong> <span id="resPosisi">-</span></p>
+                    <p><strong>Tanggal Selesai:</strong> <span id="resDate">-</span></p>
+                </div>
+
+                <!-- TABEL SKOR MOST, LEAST, CHANGE & BINTANG -->
+                <div class="report-section">
+                    <div class="report-title">📊 Perhitungan Skor DISC (Most, Least, Change, & Item Bintang)</div>
+                    <table class="summary-table">
+                        <thead>
+                            <tr>
+                                <th>Kategori</th>
+                                <th>Dominance (D)</th>
+                                <th>Influence (I)</th>
+                                <th>Steadiness (S)</th>
+                                <th>Compliance (C)</th>
+                                <th>Bintang (*)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>MOST (Mask / Public)</strong></td>
+                                <td id="m_d">0</td>
+                                <td id="m_i">0</td>
+                                <td id="m_s">0</td>
+                                <td id="m_c">0</td>
+                                <td id="m_star">0</td>
+                            </tr>
+                            <tr>
+                                <td><strong>LEAST (Core / Private)</strong></td>
+                                <td id="l_d">0</td>
+                                <td id="l_i">0</td>
+                                <td id="l_s">0</td>
+                                <td id="l_c">0</td>
+                                <td id="l_star">0</td>
+                            </tr>
+                            <tr>
+                                <td><strong>CHANGE / DIFF (Mirror / Integrated)</strong></td>
+                                <td id="c_d">0</td>
+                                <td id="c_i">0</td>
+                                <td id="c_s">0</td>
+                                <td id="c_c">0</td>
+                                <td style="background:#f1f5f9; color:#94a3b8;">N/A</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- GRAFIK DISC (Mask, Core, Mirror) -->
+                <div class="report-section">
+                    <div class="report-title">📈 Profil Grafik DISC</div>
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <h4>Graphic 1: Mask (Public Self)</h4>
+                            <div id="chartMask"></div>
+                            <p style="font-size:0.85em; color:#64748b; margin-top:5px;">Perilaku di tempat kerja / adaptasi lingkungan</p>
+                        </div>
+                        <div class="chart-card">
+                            <h4>Graphic 2: Core (Private Self)</h4>
+                            <div id="chartCore"></div>
+                            <p style="font-size:0.85em; color:#64748b; margin-top:5px;">Perilaku asli di bawah tekanan / naluri dasar</p>
+                        </div>
+                        <div class="chart-card">
+                            <h4>Graphic 3: Mirror (Integrated Self)</h4>
+                            <div id="chartMirror"></div>
+                            <p style="font-size:0.85em; color:#64748b; margin-top:5px;">Persepsi diri gabungan / kondisi nyata</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DOWLOAD BUTTONS -->
+                <div id="downloadContainer" style="margin-top:25px;">
+                    <button class="btn-download" onclick="downloadExcelResult()">
+                        📊 Unduh Laporan Excel
+                    </button>
+                    <button class="btn-download-pdf" onclick="downloadPDFResult()">
+                        📄 Unduh Laporan PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const HR_EMAIL = "fiscall.aditama@albea-group.com";
+        const GOOGLE_SHEETS_SCRIPT_URL = "PASANG_URL_WEB_APP_GOOGLE_SCRIPT_DI_SINI";
+        const ENABLE_EXCEL_DOWNLOAD = true; 
+        const MAX_TAB_SWITCH_ALLOWED = 3; 
+
+        // SAKELAR BYPASS TOKEN UNTUK TESTING
+        const BYPASS_TOKEN_VALIDATION = true; 
+
+        // KUNCI JAWABAN DISC DENGAN PEMETAAN ITEM BINTANG (*)
+        const questions = [
+            { id: 1, options: [{ text: "Mudah bergaul, ramah", type: "I" }, { text: "Penuh kepercayaan, Percaya kepada orang lain", type: "S" }, { text: "Petualang, mengambil resiko", type: "D" }, { text: "Toleran, Penuh hormat", type: "C" }] },
+            { id: 2, options: [{ text: "Yang penting adalah hasil", type: "D" }, { text: "Melakukan dengan benar, ketepatan dihitung", type: "C" }, { text: "Buat menjadi menyenangkan", type: "I" }, { text: "Mari melakukan bersama", type: "S" }] },
+            { id: 3, options: [{ text: "Pendidikan, Kebudayaan", type: "C" }, { text: "Pencapaian, Penghargaan", type: "D" }, { text: "Keselamatan, Keamanan", type: "S" }, { text: "Sosial Pertemuan, Kelompok", type: "I" }] },
+            { id: 4, options: [{ text: "Lembut, Pendiam", type: "S" }, { text: "Optimis, Pengkhayal", type: "I" }, { text: "Pusat perhatian, Mudah bersosialisasi", type: "*" }, { text: "Pembuat perdamaian, Membawa ketenangan", type: "*" }] },
+            { id: 5, options: [{ text: "Akan melakukan tanpa kontrol diri", type: "*" }, { text: "Akan membeli berdasarkan hasrat", type: "I" }, { text: "Akan menunggu, Tidak ada tekanan", type: "S" }, { text: "Akan membelanjakan apa yang saya inginkan", type: "D" }] },
+            { id: 6, options: [{ text: "Bertanggung jawab, Pendekatan langsung", type: "D" }, { text: "Mudah bergaul, Antusias", type: "I" }, { text: "Mudah ditebak, Konsisten", type: "S" }, { text: "Waspada, Berhati-hati", type: "C" }] },
+            { id: 7, options: [{ text: "Mendorong orang lain", type: "I" }, { text: "Berjuang demi kesempurnaan", type: "C" }, { text: "Menjadi bagian tim", type: "S" }, { text: "Ingin mencapai tujuan", type: "D" }] },
+            { id: 8, options: [{ text: "Ramah, Mudah berteman", type: "I" }, { text: "Unik, Bosan dengan rutinitas", type: "*" }, { text: "Aktif merubah hal-hal", type: "D" }, { text: "Menginginkan sesuatu yang pasti", type: "C" }] },
+            { id: 9, options: [{ text: "Tidak mudah dikalahkan", type: "D" }, { text: "Akan melakukan sesuai perintah mengikuti pimpinan", type: "S" }, { text: "Riang, Ceria", type: "I" }, { text: "Ingin segalanya teratur, Rapi", type: "C" }] },
+            { id: 10, options: [{ text: "Menjadi frustasi", type: "D" }, { text: "Memendam perasaan dalam hati", type: "S" }, { text: "Menceritakan sisi kehidupan", type: "I" }, { text: "Berpihak pada oposisi", type: "C" }] },
+            { id: 11, options: [{ text: "Non Konfrontasi, Mengalah", type: "S" }, { text: "Penuh dengan rincian", type: "C" }, { text: "Perubahan pada menit terakhir", type: "I" }, { text: "Penuntut, Perusak", type: "D" }] },
+            { id: 12, options: [{ text: "Saya akan pimpin mereka", type: "D" }, { text: "Saya akan mengikuti", type: "S" }, { text: "Saya akan bujuk mereka", type: "I" }, { text: "Saya akan mendapatkan faktanya", type: "C" }] },
+            { id: 13, options: [{ text: "Hidup, Cerewet", type: "I" }, { text: "Bekerja dengan cepat, tekun", type: "D" }, { text: "Mencoba mempertahankan keseimbangan", type: "S" }, { text: "Mencoba mengikuti aturan", type: "C" }] },
+            { id: 14, options: [{ text: "Menginginkan kemajuan", type: "D" }, { text: "Puas dengan beberapa hal, mudah puas", type: "S" }, { text: "Menggambarkan perasaan secara terbuka", type: "I" }, { text: "Rendah hati, sederhana", type: "*" }] },
+            { id: 15, options: [{ text: "Memikirkan orang lain dahulu", type: "S" }, { text: "Kompetitif, Menyukai tantangan", type: "D" }, { text: "Optimis, Positif", type: "I" }, { text: "Berpikiran logis, Sistematis", type: "C" }] },
+            { id: 16, options: [{ text: "Mengatur waktu secara efisien", type: "C" }, { text: "Sering terburu-buru, Merasa tertekan", type: "D" }, { text: "Hal-hal sosial merupakan hal yang penting", type: "I" }, { text: "Menyelesaikan apa yang telah dimulai", type: "S" }] },
+            { id: 17, options: [{ text: "Tenang, Pendiam", type: "S" }, { text: "Bahagia, Riang", type: "I" }, { text: "Menyenangkan, Baik", type: "*" }, { text: "Tegas, Berani", type: "D" }] },
+            { id: 18, options: [{ text: "Menyenangkan orang, Ramah", type: "I" }, { text: "Tertawa keras, hidup", type: "*" }, { text: "Berani, tegas", type: "D" }, { text: "Tenang, Pendiam", type: "S" }] },
+            { id: 19, options: [{ text: "Menolak perubahan mendadak", type: "S" }, { text: "Cenderung sering berjanji", type: "I" }, { text: "Menyendiri jika dibawah tekanan", type: "C" }, { text: "Tidak takut berkelahi", type: "D" }] },
+            { id: 20, options: [{ text: "Menghabiskan waktu berharga dengan orang lain", type: "I" }, { text: "Merencanakan masa depan, Menyiapkan diri", type: "C" }, { text: "Perjalanan menuju petualangan baru", type: "D" }, { text: "Mendapat penghargaan jika mencapai tujuan", type: "*" }] },
+            { id: 21, options: [{ text: "Menginginkan kekuasaan lebih", type: "D" }, { text: "Menginginkan kesempatan baru", type: "I" }, { text: "Menghindari konflik apapun", type: "S" }, { text: "Menginginkan arah yang jelas", type: "C" }] },
+            { id: 22, options: [{ text: "Seorang pendukung yang baik", type: "S" }, { text: "Seorang pendengar yang baik", type: "*" }, { text: "Seorang penganalisa yang baik", type: "C" }, { text: "Seorang delegasi yang baik", type: "D" }] },
+            { id: 23, options: [{ text: "Peraturan perlu ditolak", type: "D" }, { text: "Peraturan membuat adil", type: "C" }, { text: "Peraturan membuat bosan", type: "I" }, { text: "Peraturan membuat aman", type: "S" }] },
+            { id: 24, options: [{ text: "Bisa diandalkan, Bisa digantungkan", type: "S" }, { text: "Kreatif, Unik", type: "I" }, { text: "Berorientasi kepada hasil, inti", type: "D" }, { text: "Memegang teguh standard tinggi, akurat", type: "C" }] }
+        ];
+
+        let currentQuestion = 0;
+        let answers = {};
+        let mostScores = { D: 0, I: 0, S: 0, C: 0, '*': 0 };
+        let leastScores = { D: 0, I: 0, S: 0, C: 0, '*': 0 };
+        let changeScores = { D: 0, I: 0, S: 0, C: 0 };
+
+        let candidateData = {};
+        let activeToken = "";
+        let totalTimeSeconds = 7 * 60;
+        let timerInterval = null;
+        let tabSwitchCount = 0;
+        let testStarted = false;
+
+        // PROTEKSI ANTI CHEATING
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        ['copy', 'cut', 'paste', 'selectstart', 'dragstart'].forEach(evt => {
+            document.addEventListener(evt, e => e.preventDefault());
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.keyCode === 123 || (e.ctrlKey && e.keyCode === 85)) e.preventDefault();
+            if (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74 || e.keyCode === 67)) e.preventDefault();
+            if (e.ctrlKey && (e.keyCode === 67 || e.keyCode === 86 || e.keyCode === 88 || e.keyCode === 65 || e.keyCode === 83 || e.keyCode === 80)) e.preventDefault();
+            if (e.key === 'PrintScreen' || e.keyCode === 44) {
+                e.preventDefault();
+                triggerScreenshotShield();
+            }
+        });
+
+        function triggerScreenshotShield() {
+            const shield = document.getElementById('screenshotShield');
+            shield.style.display = 'flex';
+            setTimeout(() => { shield.style.display = 'none'; }, 3000);
+        }
+
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden && testStarted) handleTabSwitch();
+        });
+
+        function handleTabSwitch() {
+            tabSwitchCount++;
+            if (tabSwitchCount < MAX_TAB_SWITCH_ALLOWED) {
+                alert(`⚠️ PERINGATAN REKRUTMEN (${tabSwitchCount}/${MAX_TAB_SWITCH_ALLOWED})!\nAnda terdeteksi meninggalkan halaman/tab tes.`);
+            } else {
+                alert(`❌ PELANGGARAN BATAS MAKSIMAL!\nTes dihentikan secara otomatis.`);
+                submitAssessment();
+            }
+        }
+
+        function verifyToken() {
+            const tokenInput = document.getElementById('tokenInput').value.trim();
+            if (BYPASS_TOKEN_VALIDATION) {
+                activeToken = tokenInput || "TEST-TOKEN-BYPASS";
+                document.getElementById('tokenScreen').classList.add('hidden');
+                document.getElementById('introScreen').classList.remove('hidden');
+                return;
+            }
+        }
+
+        function goToExampleScreen() {
+            const nameInput = document.getElementById('nameInput').value.trim();
+            const emailInput = document.getElementById('emailInput').value.trim();
+            const nohpInput = document.getElementById('nohpInput').value.trim();
+            const posisiInput = document.getElementById('posisiInput').value.trim();
+            const jeniskelaminSelect = document.getElementById('jeniskelaminInput').value;
+
+            if (!nameInput || !emailInput || !nohpInput || !posisiInput || !jeniskelaminSelect) {
+                document.getElementById('formAlert').innerHTML = '<div class="alert alert-error">Harap lengkapi seluruh data diri Anda.</div>';
+                return;
+            }
+
+            candidateData = { name: nameInput, email: emailInput, nohp: nohpInput, posisi: posisiInput, jeniskelamin: jeniskelaminSelect };
+            document.getElementById('introScreen').classList.add('hidden');
+            document.getElementById('exampleScreen').classList.remove('hidden');
+        }
+
+        function backToIntro() {
+            document.getElementById('exampleScreen').classList.add('hidden');
+            document.getElementById('introScreen').classList.remove('hidden');
+        }
+
+        function checkSampleValidity() {
+            const mChecked = document.querySelector('input[name="sample_m"]:checked');
+            const lChecked = document.querySelector('input[name="sample_l"]:checked');
+            const readyBtn = document.getElementById('readyBtn');
+            const feedback = document.getElementById('sampleFeedback');
+
+            if (mChecked && lChecked) {
+                if (mChecked.value === lChecked.value) {
+                    feedback.style.color = "#dc2626";
+                    feedback.textContent = "❌ Pilihan M dan L tidak boleh berada pada baris yang sama.";
+                    readyBtn.disabled = true;
+                } else {
+                    feedback.style.color = "#16a34a";
+                    feedback.textContent = "✅ Pilihan contoh Anda sudah benar!";
+                    readyBtn.disabled = false;
+                }
+            } else {
+                readyBtn.disabled = true;
+            }
+        }
+
+        function startAssessment() {
+            document.getElementById('exampleScreen').classList.add('hidden');
+            document.getElementById('assessment').classList.remove('hidden');
+            testStarted = true;
+            runTimer();
+            renderQuestion();
+        }
+
+        function runTimer() {
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                totalTimeSeconds--;
+                updateTimerDisplay();
+                if (totalTimeSeconds <= 60) document.getElementById('timerContainer').classList.add('warning');
+                if (totalTimeSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    alert("Waktu habis! Jawaban Anda dikumpulkan.");
+                    submitAssessment();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const m = String(Math.floor(totalTimeSeconds / 60)).padStart(2, '0');
+            const s = String(totalTimeSeconds % 60).padStart(2, '0');
+            document.getElementById('timeDisplay').textContent = `${m}:${s}`;
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestion];
+            let html = `
+                <div class="question-container active">
+                    <div class="question-number">Kotak Soal ${currentQuestion + 1} dari ${questions.length}</div>
+                    <div class="question-text">Pilihlah 1 Paling Sesuai (M) dan 1 Kurang Sesuai (L)</div>
+                    <table class="disc-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px; text-align: center;">M</th>
+                                <th style="width: 50px; text-align: center;">L</th>
+                                <th style="text-align: left; padding-left: 15px;">Pernyataan</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+
+            q.options.forEach((opt, idx) => {
+                const optId = `${q.id}_${idx}`;
+                html += `
+                    <tr>
+                        <td style="text-align: center;">
+                            <input type="radio" name="most_${q.id}" value="${opt.type}" data-optid="${optId}"
+                            ${answers[q.id]?.mostOptId === optId ? 'checked' : ''} 
+                            onchange="selectAnswer(${q.id}, 'most', '${opt.type}', '${optId}')">
+                        </td>
+                        <td style="text-align: center;">
+                            <input type="radio" name="least_${q.id}" value="${opt.type}" data-optid="${optId}"
+                            ${answers[q.id]?.leastOptId === optId ? 'checked' : ''} 
+                            onchange="selectAnswer(${q.id}, 'least', '${opt.type}', '${optId}')">
+                        </td>
+                        <td style="padding-left: 15px;">${opt.text}</td>
+                    </tr>`;
+            });
+
+            html += `</tbody></table></div>`;
+            document.getElementById('questionsWrapper').innerHTML = html;
+
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            document.getElementById('prevBtn').style.display = currentQuestion > 0 ? 'block' : 'none';
+            document.getElementById('nextBtn').classList.toggle('hidden', currentQuestion === questions.length - 1);
+            document.getElementById('submitBtn').classList.toggle('hidden', currentQuestion !== questions.length - 1);
+
+            checkQuestionValidity(q.id);
+        }
+
+        function selectAnswer(questionId, type, discType, optId) {
+            if (!answers[questionId]) answers[questionId] = {};
+
+            if (type === 'most' && answers[questionId].leastOptId === optId) {
+                alert("Pilihan Most dan Least tidak boleh pada baris yang sama.");
+                renderQuestion();
+                return;
+            }
+            if (type === 'least' && answers[questionId].mostOptId === optId) {
+                alert("Pilihan Most dan Least tidak boleh pada baris yang sama.");
+                renderQuestion();
+                return;
+            }
+
+            if (type === 'most') {
+                answers[questionId].most = discType;
+                answers[questionId].mostOptId = optId;
+            } else {
+                answers[questionId].least = discType;
+                answers[questionId].leastOptId = optId;
+            }
+
+            checkQuestionValidity(questionId);
+        }
+
+        function checkQuestionValidity(questionId) {
+            const isComplete = answers[questionId]?.most && answers[questionId]?.least;
+            document.getElementById('nextBtn').disabled = !isComplete;
+            document.getElementById('submitBtn').disabled = !isComplete;
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                renderQuestion();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion();
+            }
+        }
+
+        // AKUMULASI SKOR LENGKAP DENGAN PENANGANAN OPS BINTANG (*)
+        function calculateFullScores() {
+            mostScores = { D: 0, I: 0, S: 0, C: 0, '*': 0 };
+            leastScores = { D: 0, I: 0, S: 0, C: 0, '*': 0 };
+            changeScores = { D: 0, I: 0, S: 0, C: 0 };
+
+            questions.forEach(q => {
+                const ans = answers[q.id];
+                if (ans) {
+                    if (ans.most) mostScores[ans.most]++;
+                    if (ans.least) leastScores[ans.least]++;
+                }
+            });
+
+            // Perhitungan Change / Difference hanya untuk D, I, S, C
+            ['D', 'I', 'S', 'C'].forEach(type => {
+                changeScores[type] = mostScores[type] - leastScores[type];
+            });
+        }
+
+        function submitAssessment() {
+            testStarted = false;
+            if (timerInterval) clearInterval(timerInterval);
+
+            calculateFullScores();
+            displayResultsUI();
+            
+            const results = {
+                token: activeToken,
+                candidate: candidateData,
+                mostScores: mostScores,
+                leastScores: leastScores,
+                changeScores: changeScores,
+                completedAt: new Date().toISOString()
+            };
+
+            sendEmailToHR(results);
+            sendDataToGoogleSheets(results);
+            showCompletionScreen();
+        }
+
+        function displayResultsUI() {
+            document.getElementById('resName').textContent = candidateData.name || "-";
+            document.getElementById('resEmail').textContent = candidateData.email || "-";
+            document.getElementById('resPosisi').textContent = candidateData.posisi || "-";
+            document.getElementById('resDate').textContent = new Date().toLocaleString('id-ID');
+
+            // Render Skor D, I, S, C
+            ['d', 'i', 's', 'c'].forEach(k => {
+                const upper = k.toUpperCase();
+                document.getElementById(`m_${k}`).textContent = mostScores[upper];
+                document.getElementById(`l_${k}`).textContent = leastScores[upper];
+                document.getElementById(`c_${k}`).textContent = changeScores[upper];
+            });
+
+            // Render Skor Bintang (*)
+            document.getElementById('m_star').textContent = mostScores['*'];
+            document.getElementById('l_star').textContent = leastScores['*'];
+
+            // Render Graphic SVG Charts
+            renderDISCChart('chartMask', mostScores, 24, '#667eea');
+            renderDISCChart('chartCore', leastScores, 24, '#e11d48');
+            renderDISCChart('chartMirror', changeScores, 24, '#059669', true);
+        }
+
+        // GENERATOR SVG CHARTS DISC
+        function renderDISCChart(containerId, data, maxVal, lineColor, isDifference = false) {
+            const width = 200;
+            const height = 180;
+            const padding = 30;
+            
+            const categories = ['D', 'I', 'S', 'C'];
+            const points = [];
+
+            categories.forEach((cat, idx) => {
+                const x = padding + (idx * ((width - 2 * padding) / 3));
+                let val = data[cat];
+                let y;
+                
+                if (isDifference) {
+                    const norm = (val + 24) / 48; // Range -24 s/d +24
+                    y = (height - padding) - (norm * (height - 2 * padding));
+                } else {
+                    const norm = val / maxVal; // Range 0 s/d 24
+                    y = (height - padding) - (norm * (height - 2 * padding));
+                }
+                points.push({ x, y, val });
+            });
+
+            let pathD = points.reduce((acc, pt, i) => i === 0 ? `M ${pt.x} ${pt.y}` : `${acc} L ${pt.x} ${pt.y}`, '');
+
+            let svgHtml = `
+                <svg width="${width}" height="${height}" style="background:#fff; border-radius:6px; border:1px solid #cbd5e1;">
+                    <line x1="${padding}" y1="${padding}" x2="${padding}" y2="${height-padding}" stroke="#e2e8f0" stroke-width="2"/>
+                    <line x1="${padding}" y1="${height/2}" x2="${width-padding}" y2="${height/2}" stroke="#cbd5e1" stroke-dasharray="3,3"/>
+                    <path d="${pathD}" fill="none" stroke="${lineColor}" stroke-width="3"/>
+            `;
+
+            points.forEach((pt, i) => {
+                svgHtml += `
+                    <circle cx="${pt.x}" cy="${pt.y}" r="5" fill="${lineColor}"/>
+                    <text x="${pt.x}" y="${height - 10}" font-size="12" font-weight="bold" text-anchor="middle" fill="#334155">${categories[i]}</text>
+                    <text x="${pt.x}" y="${pt.y - 8}" font-size="10" font-weight="bold" text-anchor="middle" fill="${lineColor}">${pt.val}</text>
+                `;
+            });
+
+            svgHtml += `</svg>`;
+            document.getElementById(containerId).innerHTML = svgHtml;
+        }
+
+        function showCompletionScreen() {
+            document.getElementById('assessment').classList.add('hidden');
+            document.getElementById('results').classList.add('active');
+        }
+
+        function sendDataToGoogleSheets(results) {
+            fetch(GOOGLE_SHEETS_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(results)
+            })
+            .then(() => console.log("✅ Data berhasil terkirim ke Google Sheets!"))
+            .catch(error => console.error("❌ Gagal mengirim ke Google Sheets:", error));
+        }
+
+        function sendEmailToHR(results) {
+            const templateParams = {
+                to_email: HR_EMAIL,
+                token: results.token,
+                candidate_name: results.candidate.name,
+                candidate_email: results.candidate.email,
+                score_m_d: results.mostScores.D, score_m_i: results.mostScores.I, score_m_s: results.mostScores.S, score_m_c: results.mostScores.C, score_m_star: results.mostScores['*'],
+                score_l_d: results.leastScores.D, score_l_i: results.leastScores.I, score_l_s: results.leastScores.S, score_l_c: results.leastScores.C, score_l_star: results.leastScores['*'],
+                score_c_d: results.changeScores.D, score_c_i: results.changeScores.I, score_c_s: results.changeScores.S, score_c_c: results.changeScores.C,
+                completed_at: new Date(results.completedAt).toLocaleString('id-ID')
+            };
+
+            if (typeof emailjs !== 'undefined') {
+                emailjs.send('YOUR_SERVICE_ID', 'YOUR_TEMPLATE_ID', templateParams)
+                    .then(res => console.log('BERHASIL! Email HR terkirim:', res.status, res.text))
+                    .catch(err => console.log('GAGAL kirim email:', err));
+            }
+        }
+
+        function downloadPDFResult() {
+            window.print();
+        }
+
+        function downloadExcelResult() {
+            const dataToExport = [
+                ["HASIL LENGKAP DISC ASSESSMENT - ALBÉA INDONESIA"],
+                [],
+                ["INFORMASI KANDIDAT"],
+                ["Kode Akses / Token", activeToken],
+                ["Nama Lengkap", candidateData.name],
+                ["Email", candidateData.email],
+                ["No HP / Whatsapp", candidateData.nohp],
+                ["Posisi Dilamar", candidateData.posisi],
+                ["Jenis Kelamin", candidateData.jeniskelamin],
+                ["Waktu Selesai", new Date().toLocaleString('id-ID')],
+                [],
+                ["PERHITUNGAN TIPE SKOR DISC"],
+                ["Tipe Profil", "Dominance (D)", "Influence (I)", "Steadiness (S)", "Compliance (C)", "Bintang (*)"],
+                ["Graphic 1: MOST (Mask / Public)", mostScores.D, mostScores.I, mostScores.S, mostScores.C, mostScores['*']],
+                ["Graphic 2: LEAST (Core / Private)", leastScores.D, leastScores.I, leastScores.S, leastScores.C, leastScores['*']],
+                ["Graphic 3: CHANGE (Mirror / Integrated)", changeScores.D, changeScores.I, changeScores.S, changeScores.C, "N/A"],
+                [],
+                ["RINCIAN JAWABAN KANDIDAT PER KOTAK SOAL"],
+                ["Kotak Soal", "Jawaban MOST (M)", "Jawaban LEAST (L)"]
+            ];
+
+            questions.forEach((q) => {
+                const mVal = answers[q.id]?.most || "-";
+                const lVal = answers[q.id]?.least || "-";
+                dataToExport.push([`Kotak Soal ${q.id}`, mVal, lVal]);
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(dataToExport);
+            ws['!cols'] = [{ wch: 35 }, { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 15 }];
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Laporan DISC");
+
+            const sanitizedName = candidateData.name.replace(/[^a-zA-Z0-9]/g, "_");
+            XLSX.writeFile(wb, `Laporan_DISC_Lengkap_${sanitizedName}.xlsx`);
+        }
+    </script>
+</body>
+</html>
